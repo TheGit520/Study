@@ -182,6 +182,7 @@ async function init() {
       const opt = document.createElement('option');
       opt.value = username;
       opt.textContent = username;
+      opt.selected = true;
       select.appendChild(opt);
     }
   } catch (e) {
