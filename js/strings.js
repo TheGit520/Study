@@ -24,10 +24,10 @@ export const STR = {
   loginFailedPrefix: 'ورود ناموفق:',
 
   // ---------- nav ----------
-  navTrack: 'ردیابی',
+  navTrack: 'چیکار',
   navAnalyze: 'تحلیل',
   navTasks: 'تسک‌ها',
-  navScoreboard: 'امتیازات',
+  navScoreboard: 'امتیازها',
   navLogout: 'خروج',
 
   // ---------- track ----------
@@ -49,7 +49,7 @@ export const STR = {
   analyzeTotalTracked: 'کل زمان ردیابی‌شده:',
   analyzeTimeByActivity: 'میز تحلیل',
   analyzeActivity: 'کار',
-  analyzeNoData: 'در این بازه داده‌ای وجود ندارد.',
+  analyzeNoData: 'هیچی ثبت نشده',
   analyzeRange: {
     day: 'روز',
     week: 'هفته',
@@ -61,7 +61,7 @@ export const STR = {
   tasksMyTasks: (name) => `تسک‌های من (<bdi>${name}</bdi>)`,
   tasksPartnerTasks: (name) => `تسک‌های <bdi>${name}</bdi>`,
   tasksReadOnly: '(فقط خواندنی)',
-  tasksNoTasks: 'هنوز هیجی',
+  tasksNoTasks: 'هنوز هیچی',
   tasksAddTitlePlaceholder: 'تسک',
   tasksAddPointsPlaceholder: 'امتیاز',
   tasksAddButton: 'افزودن',
