@@ -9,9 +9,21 @@ const DAY_MINUTES = 1440;
 const STUDYING_KEYS = ['درس', 'کلاس'];
 
 const COLOR_PALETTE = [
-  '#4a9eff', '#f59e0b', '#06b6d4', '#7c3aed', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#10b981', '#ef4444',
-  '#0ea5e9', '#84cc16', '#e879f9', '#f43f5e', '#6366f1'
+  '#10b981', // emerald
+  '#6366f1', // indigo
+  '#f97316', // orange
+  '#4a9eff', // blue
+  '#92400e', // brown
+  '#ec4899', // pink
+  '#84cc16', // lime
+  '#1e40af', // navy
+  '#06b6d4', // cyan
+  '#ef4444', // red
+  '#14b8a6', // teal
+  '#e879f9', // fuchsia
+  '#f59e0b', // amber
+  '#065f46', // forest
+  '#7c3aed', // violet
 ];
 
 const DEFAULT_ACTIVITIES = [
