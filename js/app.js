@@ -390,12 +390,6 @@ function renderAnalyze() {
     </div>
 
     <section class="card">
-      <h2>${STR.analyzeEfficiency}</h2>
-      <p class="current">${efficiency}٪ · <span style="color:#666;font-size:0.9em">
-        ${STR.analyzeTotalTracked} ${formatDuration(myTotal)}</span></p>
-    </section>
-
-    <section class="card">
       <h2>${STR.analyzeTimeByActivity}</h2>
       <div class="chart-wrap"><canvas id="analyze-chart"></canvas></div>
       <table>
@@ -500,7 +494,7 @@ function renderTasks() {
       <h2>${STR.tasksMyTasks(esc(state.me.username))}</h2>
       <form id="add-task-form">
         <input id="task-title" placeholder="${STR.tasksAddTitlePlaceholder}" required>
-        <input id="task-points" type="number" placeholder="${STR.tasksAddPointsPlaceholder}" value="10" min="0" style="width:90px">
+        <input id="task-points" type="number" placeholder="${STR.tasksAddPointsPlaceholder}" value="1" min="0" style="width:90px">
         <button type="submit">${STR.tasksAddButton}</button>
       </form>
       <ul class="task-list">${myList}</ul>
@@ -508,7 +502,6 @@ function renderTasks() {
 
     <section class="card">
       <h2>${STR.tasksPartnerTasks(esc(state.partner.username))}
-        <span style="font-weight:400;color:#999">${STR.tasksReadOnly}</span></h2>
       <ul class="task-list">${theirList}</ul>
     </section>
   `;
@@ -577,9 +570,6 @@ function renderScoreboard() {
         </thead>
         <tbody>${rows}</tbody>
       </table>
-      <p style="color:#999;font-size:0.85rem;margin-top:1rem">
-        ${STR.scoreboardPointsNote}
-      </p>
     </section>
   `;
 }
