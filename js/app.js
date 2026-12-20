@@ -6,7 +6,7 @@ import {
 import { renderDayBar, localMinutes, nowMinutes } from './timeline.js';
 
 const DAY_MINUTES = 1440;
-const STUDYING_KEYS = ['مطالعه', 'studying'];
+const STUDYING_KEYS = ['درس', 'کلاس'];
 
 const COLOR_PALETTE = [
   '#4a9eff', '#f59e0b', '#06b6d4', '#7c3aed', '#8b5cf6',
@@ -436,10 +436,6 @@ function renderTrack() {
         ${picker}
         <button class="activity-btn stop" data-activity="__STOP__">${STR.trackStop}</button>
       </div>
-      <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
-        <button id="add-entry-btn" class="btn-secondary">${STR.trackAddEntry}</button>
-        <button id="open-timeline-btn" class="btn-secondary">${STR.trackOpenTimeline}</button>
-      </div>
     </section>
 
     <section class="card">
@@ -580,9 +576,9 @@ function renderAnalyzeDay() {
   return `
     <div class="analyze-header">
       <div class="date-selector">
-        <button data-date-shift="-1" title="روز قبل">◀</button>
-        <span class="date-label">${formatDateStr(dateStr)}</span>
         <button data-date-shift="1" title="روز بعد">▶</button>
+        <span class="date-label">${formatDateStr(dateStr)}</span>
+        <button data-date-shift="-1" title="روز قبل">◀</button>
         ${!isToday ? `<button data-date-today>${STR.analyzeDateToday}</button>` : ''}
       </div>
       <div class="range-selector">
@@ -634,7 +630,7 @@ function renderAnalyzeDay() {
     </section>
 
     <section class="card">
-      <h2>${STR.trackPartnerHeading(esc(state.partner.username))} <span style="font-weight:400;color:#999">${STR.tasksReadOnly}</span></h2>
+      <h2>${STR.trackPartnerHeading(esc(state.partner.username))}</h2>
       ${parListHtml}
     </section>
   `;
@@ -1115,7 +1111,6 @@ function renderTasks() {
 
     <section class="card">
       <h2>${STR.tasksPartnerTasks(esc(state.partner.username))}
-        <span style="font-weight:400;color:#999">${STR.tasksReadOnly}</span>
       </h2>
       <ul class="task-list">${theirList}</ul>
     </section>
@@ -1218,7 +1213,6 @@ function renderScoreboard() {
         </thead>
         <tbody>${rows}</tbody>
       </table>
-      <p style="color:#999;font-size:0.85rem;margin-top:1rem">${STR.scoreboardPointsNote}</p>
     </section>
   `;
 }
