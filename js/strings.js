@@ -3,7 +3,7 @@
 
 export const STR = {
   // ---------- common ----------
-  appTitle: 'ردیاب مطالعه',
+  appTitle: 'درس بخونیم',
   loading: 'در حال بارگذاری…',
   save: 'ذخیره',
   cancel: 'انصراف',
@@ -12,7 +12,7 @@ export const STR = {
   switchFailed: 'تغییر ناموفق بود',
 
   // ---------- login ----------
-  loginTitle: 'ردیاب مطالعه',
+  loginTitle: 'درس بخونیم',
   loginUser: 'کاربر',
   loginPassword: 'رمز عبور',
   loginButton: 'ورود',
@@ -26,20 +26,20 @@ export const STR = {
   // ---------- nav ----------
   navTrack: 'ردیابی',
   navAnalyze: 'تحلیل',
-  navTasks: 'کارها',
+  navTasks: 'تسک‌ها',
   navScoreboard: 'امتیازات',
   navLogout: 'خروج',
 
   // ---------- track ----------
   trackMeHeading: (name) => `من (<bdi>${name}</bdi>)`,
   trackPartnerHeading: (name) => `<bdi>${name}</bdi>`,
-  trackNotTracking: 'در حال ردیابی نیست',
+  trackNotTracking: 'هیچی',
   trackSince: (t) => `از ${t}`,
   trackSwitchActivity: 'تغییر فعالیت',
   trackStop: 'توقف',
-  trackManageActivities: 'مدیریت فعالیت‌ها',
-  trackHonorNote: '(مشترک، ویرایش امانی)',
-  trackAddActivity: 'افزودن فعالیت',
+  trackManageActivities: 'لیست کارها',
+  trackHonorNote: '(مشترک)',
+  trackAddActivity: 'اضافه',
   trackNoActivities: 'فعالیتی پیکربندی نشده است. یکی در زیر اضافه کنید.',
   trackNewActivityPrompt: 'نام فعالیت جدید:',
   trackActivityExists: 'این فعالیت از قبل وجود دارد',
@@ -47,8 +47,8 @@ export const STR = {
   // ---------- analyze ----------
   analyzeEfficiency: 'بازدهی (٪ زمان در «مطالعه»)',
   analyzeTotalTracked: 'کل زمان ردیابی‌شده:',
-  analyzeTimeByActivity: 'زمان بر اساس فعالیت',
-  analyzeActivity: 'فعالیت',
+  analyzeTimeByActivity: 'میز تحلیل',
+  analyzeActivity: 'کار',
   analyzeNoData: 'در این بازه داده‌ای وجود ندارد.',
   analyzeRange: {
     day: 'روز',
@@ -58,24 +58,24 @@ export const STR = {
   },
 
   // ---------- tasks ----------
-  tasksMyTasks: (name) => `کارهای من (<bdi>${name}</bdi>)`,
-  tasksPartnerTasks: (name) => `کارهای <bdi>${name}</bdi>`,
+  tasksMyTasks: (name) => `تسک‌های من (<bdi>${name}</bdi>)`,
+  tasksPartnerTasks: (name) => `تسک‌های <bdi>${name}</bdi>`,
   tasksReadOnly: '(فقط خواندنی)',
-  tasksNoTasks: 'هنوز کاری نیست.',
-  tasksAddTitlePlaceholder: 'عنوان کار',
+  tasksNoTasks: 'هنوز هیجی',
+  tasksAddTitlePlaceholder: 'تسک',
   tasksAddPointsPlaceholder: 'امتیاز',
   tasksAddButton: 'افزودن',
   tasksConfirmDelete: 'این کار حذف شود؟',
 
   // ---------- scoreboard ----------
-  scoreboardTitle: 'جدول امتیازات',
-  scoreboardRange: 'بازه',
+  scoreboardTitle: 'امتیازها',
+  scoreboardRange: 'زمان',
   scoreboardPointsNote: 'امتیازها هنگام تیک زدن کار اعطا می‌شوند.',
   scoreboardRanges: {
     day: 'امروز',
     week: 'این هفته',
     month: 'این ماه',
-    all: 'همه زمان‌ها'
+    all: 'کلا'
   },
 
   // ---------- chart ----------
