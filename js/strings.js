@@ -3,6 +3,7 @@
 export const STR = {
   // common
   appTitle: 'درس بخونیم',
+  loginTitle: 'درس بخونیم',
   delete: 'حذف',
 
   // login
@@ -27,6 +28,9 @@ export const STR = {
   trackFillGapAlreadyTracking: 'در حال حاضر یک فعالیت در جریان است.',
   trackFillGapNoGap: 'شکافی برای پر کردن نیست.',
   trackDefaultStudyName: 'مطالعه',
+  trackAddEntry: 'افزودن بازه',
+  trackOpenTimeline: 'نمایش خط زمانی امروز',
+  trackCurrentLabel: 'الان',
 
   // analyze
   analyzeTitle: 'تحلیل',
@@ -36,11 +40,8 @@ export const STR = {
   analyzeToday: 'امروز',
   analyzePrevDay: 'روز قبل',
   analyzeNextDay: 'روز بعد',
-  analyzeNoEntries: 'برای این روز چیزی ثبت نشده.',
   analyzeSummaryMe: (name) => `من (<bdi>${name}</bdi>)`,
   analyzeSummaryPartner: (name) => `<bdi>${name}</bdi>`,
-  analyzeTracked: 'زمان ردیابی‌شده',
-  analyzeUntracked: 'زمان ثبت‌نشده',
   analyzeEfficiency: 'بازدهی (٪ مطالعه)',
   analyzePerActivity: 'بر اساس کار',
   analyzeActivityColumn: 'کار',
@@ -50,6 +51,41 @@ export const STR = {
   analyzeRollupTotal: 'جمع',
   analyzeRollupAvgPerDay: 'میانگین روزانه',
   analyzeRollupEfficiency: 'بازدهی (٪ مطالعه)',
+  
+  analyzeRangeTitle: { week: 'هفته', month: 'ماه' },
+  analyzeSummary: 'خلاصهٔ روز',
+  analyzeTracked: 'ردیابی‌شده',
+  analyzeUntracked: 'ثبت‌نشده',
+  analyzeEfficiencyTracked: 'بازدهی (٪ از زمان ردیابی)',
+  analyzeEfficiencyAvg: 'میانگین بازدهی',
+  analyzeDateToday: 'امروز',
+  analyzeNoEntries: 'هیچی',
+  analyzeTimeByActivity: 'زمان بر اساس فعالیت',
+  analyzeActivity: 'فعالیت',
+  analyzeNoData: 'هیچی ثبت نشده',
+  analyzeRange: { day: 'روز', week: 'هفته', month: 'ماه', all: 'همه' },
+
+  // editor
+  editorTitleNew: 'افزودن بازهٔ زمانی',
+  editorTitleEdit: 'ویرایش بازهٔ زمانی',
+  editorActivity: 'فعالیت',
+  editorStart: 'شروع',
+  editorEnd: 'پایان',
+  editorSave: 'ذخیره',
+  editorDelete: 'حذف',
+  editorSplit: 'تقسیم',
+  editorCancel: 'انصراف',
+  editorLiveNote: 'این بازه در حال اجراست — با ذخیره، پایان تنظیم می‌شود',
+  editorDeleteConfirm: 'این بازه حذف شود؟',
+  editorSplitPrompt: 'زمان تقسیم (HH:MM، لاتین):',
+  editorSplitInvalid: 'قالب زمان درست نیست (مثال: 14:30)',
+  editorSplitOutOfRange: 'زمان تقسیم باید داخل بازه باشد',
+  editorErrorNoActivity: 'فعالیتی را انتخاب کنید',
+  editorErrorNoStart: 'زمان شروع لازم است',
+  editorErrorEndBeforeStart: 'زمان پایان باید بعد از شروع باشد',
+  editorErrorCrossDay: 'بازه نمی‌تواند از نیمه‌شب عبور کند؛ آن را به دو بازه تقسیم کنید',
+  editorErrorOverlap: (name, start, end) => `تداخل با «${name}» (${start} تا ${end})`,
+  editorEdit: 'ویرایش',
 
   // timeline
   timelineUntilNow: 'الان',
@@ -76,15 +112,16 @@ export const STR = {
   editorSplitInvalidFormat: 'قالب زمان نامعتبر است. از HH:MM استفاده کنید.',
 
   // tasks
-  tasksMyTasks: (name) => `تسک‌های من (<bdi>${name}</bdi>)`,
-  tasksPartnerTasks: (name) => `تسک‌های <bdi>${name}</bdi>`,
-  tasksReadOnly: '(فقط خواندنی)',
   tasksNoTasks: 'هنوز هیچی',
   tasksAddTitlePlaceholder: 'تسک',
   tasksAddPointsPlaceholder: 'امتیاز',
   tasksAddButton: 'افزودن',
   tasksConfirmDelete: 'این کار حذف شود؟',
   tasksPointsLabel: 'امتیاز',
+  pointsLabel: 'امتیاز',
+  tasksMyTasks: (name) => `تسک‌های من (<bdi>${name}</bdi>)`,
+  tasksPartnerTasks: (name) => `تسک‌های <bdi>${name}</bdi>`,
+  tasksReadOnly: '(فقط خواندنی)',
 
   // scoreboard
   scoreboardTitle: 'امتیازها',
@@ -96,6 +133,8 @@ export const STR = {
   confirmDeleteActivity: (name) => `آیا فعالیت «${name}» حذف شود؟`,
   alertSwitchFailed: (msg) => `تغییر ناموفق بود: ${msg}`,
   alertSaveFailed: (msg) => `ذخیره ناموفق بود: ${msg}`,
+  alertOverlap: (msg) => `تداخل: ${msg}`,
+  alertEntryNotFound: 'بازه پیدا نشد',
 
   // auth-helper
   helperTitle: 'ابزار ساخت auth.json',
@@ -130,6 +169,12 @@ const _dateLongFmt = new Intl.DateTimeFormat('fa-IR', {
 export function formatTime(iso) { return _timeFmt.format(new Date(iso)); }
 export function formatDate(iso) { return _dateFmt.format(new Date(iso)); }
 export function formatDateLong(iso) { return _dateLongFmt.format(new Date(iso)); }
+
+/** Format a YYYY-MM-DD local-date string as a Jalali date. */
+export function formatDateStr(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return _dateFmt.format(new Date(y, m - 1, d));
+}
 
 export function formatDuration(ms) {
   if (ms < 0) ms = 0;
