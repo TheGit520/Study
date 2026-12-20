@@ -152,6 +152,7 @@ form button:hover { background: #3a8ce6; }
 .activity-row .color-swatch {
   margin: 0;           /* remove old margin rule */
 }
+td .color-swatch { margin-inline-end: 0.4rem; }
 
 /* ===== Secondary buttons ===== */
 .btn-secondary {
@@ -269,7 +270,7 @@ form button:hover { background: #3a8ce6; }
   white-space: nowrap;
   min-width: 8rem;
 }
-.entry-activity { flex: 1; display: flex; align-items: center; }
+.entry-activity { flex: 1; display: flex; align-items: center; gap: 0.5rem; }
 .entry-duration { color: #666; font-size: 0.9rem; white-space: nowrap; }
 .entry-edit, .entry-delete {
   background: none; border: none; cursor: pointer;
