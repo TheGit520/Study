@@ -148,6 +148,9 @@ form button:hover { background: #3a8ce6; }
   align-items: center;
   gap: 0.5rem;
 }
+.activity-row .color-swatch {
+  margin-left: auto;        /* pushes swatch to the right */
+}
 
 /* ===== Secondary buttons ===== */
 .btn-secondary {
