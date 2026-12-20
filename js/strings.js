@@ -35,7 +35,7 @@ export const STR = {
   trackPartnerHeading: (name) => `<bdi>${name}</bdi>`,
   trackNotTracking: 'هیچی',
   trackSince: (t) => `از ${t}`,
-  trackSwitchActivity: 'تغییر فعالیت',
+  trackSwitchActivity: 'چیکار میکنی؟',
   trackStop: 'توقف',
   trackManageActivities: 'لیست کارها',
   trackHonorNote: '(مشترک)',
