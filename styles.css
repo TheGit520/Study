@@ -138,13 +138,16 @@ form button:hover { background: #3a8ce6; }
 /* ===== Color swatch in activity list & entry lists ===== */
 .color-swatch {
   display: inline-block;
-  width: 10px; height: 10px;
+  width: 15px;
+  height: 15px;
   border-radius: 2px;
-  margin-left: 6px;
-  vertical-align: middle;
   flex-shrink: 0;
 }
-.activity-row .color-swatch { margin: 0 0 0 0.5rem; }
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 /* ===== Secondary buttons ===== */
 .btn-secondary {
