@@ -9,16 +9,16 @@ const DAY_MINUTES = 1440;
 const STUDYING_KEYS = ['درس', 'کلاس'];
 
 const COLOR_PALETTE = [
-  '#10b981', // emerald
   '#6366f1', // indigo
+  '#10b981', // emerald
   '#f97316', // orange
   '#4a9eff', // blue
   '#92400e', // brown
   '#ec4899', // pink
-  '#84cc16', // lime
+  '#ef4444', // red
   '#1e40af', // navy
   '#06b6d4', // cyan
-  '#ef4444', // red
+  '#84cc16', // lime
   '#14b8a6', // teal
   '#e879f9', // fuchsia
   '#f59e0b', // amber
