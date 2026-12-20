@@ -1,36 +1,16 @@
-// All user-facing strings live here. Only Persian is provided.
-// Technical identifiers (usernames, JSON keys, code) stay Latin by design.
+// All user-facing strings. Only Persian. Technical identifiers stay Latin.
 
 export const STR = {
-  // ---------- common ----------
+  // common
   appTitle: 'درس بخونیم',
-  loading: 'در حال بارگذاری…',
-  save: 'ذخیره',
-  cancel: 'انصراف',
   delete: 'حذف',
-  saveFailed: 'ذخیره ناموفق بود',
-  switchFailed: 'تغییر ناموفق بود',
 
-  // ---------- login ----------
-  loginTitle: 'درس بخونیم',
-  loginUser: 'کاربر',
-  loginPassword: 'رمز عبور',
-  loginButton: 'ورود',
+  // login
   loginError: 'نام کاربری یا رمز عبور نادرست است',
   loginLoadError: 'بارگذاری config.json یا auth.json ناموفق بود. راهنما را ببینید.',
-  loginHelperLink: 'ساخت auth.json',
-  loginReadmeLink: 'راهنما',
-  loginFooterNote: 'سایت عمومی، احراز هویت در مرورگر.',
   loginFailedPrefix: 'ورود ناموفق:',
 
-  // ---------- nav ----------
-  navTrack: 'چیکار',
-  navAnalyze: 'تحلیل',
-  navTasks: 'تسک‌ها',
-  navScoreboard: 'امتیازها',
-  navLogout: 'خروج',
-
-  // ---------- track ----------
+  // track
   trackMeHeading: (name) => `من (<bdi>${name}</bdi>)`,
   trackPartnerHeading: (name) => `<bdi>${name}</bdi>`,
   trackNotTracking: 'هیچی',
@@ -40,24 +20,62 @@ export const STR = {
   trackManageActivities: 'لیست کارها',
   trackHonorNote: '(مشترک)',
   trackAddActivity: 'اضافه',
-  trackNoActivities: 'فعالیتی پیکربندی نشده است. یکی در زیر اضافه کنید.',
+  trackNoActivities: 'فعالیتی پیکربندی نشده است.',
   trackNewActivityPrompt: 'نام فعالیت جدید:',
   trackActivityExists: 'این فعالیت از قبل وجود دارد',
+  trackFillGapButton: (name) => `پر کردن شکاف تا الان — ${name}`,
+  trackFillGapAlreadyTracking: 'در حال حاضر یک فعالیت در جریان است.',
+  trackFillGapNoGap: 'شکافی برای پر کردن نیست.',
+  trackDefaultStudyName: 'مطالعه',
 
-  // ---------- analyze ----------
-  analyzeEfficiency: 'بازدهی (٪ زمان در «مطالعه»)',
-  analyzeTotalTracked: 'کل زمان ردیابی‌شده:',
-  analyzeTimeByActivity: 'میز تحلیل',
-  analyzeActivity: 'کار',
-  analyzeNoData: 'هیچی ثبت نشده',
-  analyzeRange: {
-    day: 'روز',
-    week: 'هفته',
-    month: 'ماه',
-    all: 'همه'
-  },
+  // analyze
+  analyzeTitle: 'تحلیل',
+  analyzeModeDay: 'روز',
+  analyzeModeWeek: 'هفته',
+  analyzeModeMonth: 'ماه',
+  analyzeToday: 'امروز',
+  analyzePrevDay: 'روز قبل',
+  analyzeNextDay: 'روز بعد',
+  analyzeNoEntries: 'برای این روز چیزی ثبت نشده.',
+  analyzeSummaryMe: (name) => `من (<bdi>${name}</bdi>)`,
+  analyzeSummaryPartner: (name) => `<bdi>${name}</bdi>`,
+  analyzeTracked: 'زمان ردیابی‌شده',
+  analyzeUntracked: 'زمان ثبت‌نشده',
+  analyzeEfficiency: 'بازدهی (٪ مطالعه)',
+  analyzePerActivity: 'بر اساس کار',
+  analyzeActivityColumn: 'کار',
+  analyzeDurationColumn: 'مدت',
+  analyzeShareColumn: 'سهم',
+  analyzeRollupTitle: (mode) => mode === 'week' ? 'خلاصهٔ هفته' : 'خلاصهٔ ماه',
+  analyzeRollupTotal: 'جمع',
+  analyzeRollupAvgPerDay: 'میانگین روزانه',
+  analyzeRollupEfficiency: 'بازدهی (٪ مطالعه)',
 
-  // ---------- tasks ----------
+  // timeline
+  timelineUntilNow: 'الان',
+  timelineTo: 'تا',
+  timelineTooltip: (act, s, e, d) => `${act} — ${s} ${'تا'} ${e} — ${d}`,
+
+  // entry editor
+  editorTitleAdd: 'افزودن ورودی',
+  editorTitleEdit: 'ویرایش ورودی',
+  editorActivity: 'کار',
+  editorStart: 'از',
+  editorEnd: 'تا',
+  editorSave: 'ذخیره',
+  editorCancel: 'انصراف',
+  editorSplit: 'تقسیم',
+  editorDelete: 'حذف',
+  editorConfirmDelete: 'این ورودی حذف شود؟',
+  editorErrorMissing: 'همهٔ فیلدها لازم‌اند.',
+  editorErrorZeroLength: 'زمان پایان باید بعد از شروع باشد.',
+  editorErrorOverlap: 'این ورودی با یک ورودی دیگر هم‌پوشانی دارد.',
+  editorErrorSave: 'ذخیره ناموفق بود',
+  editorSplitPrompt: 'زمان تقسیم را به شکل HH:MM وارد کنید (مثلاً 11:30):',
+  editorSplitInvalid: 'زمان تقسیم باید بین شروع و پایان باشد.',
+  editorSplitInvalidFormat: 'قالب زمان نامعتبر است. از HH:MM استفاده کنید.',
+
+  // tasks
   tasksMyTasks: (name) => `تسک‌های من (<bdi>${name}</bdi>)`,
   tasksPartnerTasks: (name) => `تسک‌های <bdi>${name}</bdi>`,
   tasksReadOnly: '(فقط خواندنی)',
@@ -66,86 +84,59 @@ export const STR = {
   tasksAddPointsPlaceholder: 'امتیاز',
   tasksAddButton: 'افزودن',
   tasksConfirmDelete: 'این کار حذف شود؟',
+  tasksPointsLabel: 'امتیاز',
 
-  // ---------- scoreboard ----------
+  // scoreboard
   scoreboardTitle: 'امتیازها',
   scoreboardRange: 'زمان',
   scoreboardPointsNote: 'امتیازها هنگام تیک زدن کار اعطا می‌شوند.',
-  scoreboardRanges: {
-    day: 'امروز',
-    week: 'این هفته',
-    month: 'این ماه',
-    all: 'کلا'
-  },
+  scoreboardRanges: { day: 'امروز', week: 'این هفته', month: 'این ماه', all: 'کلا' },
 
-  // ---------- chart ----------
-  chartMinutes: 'دقیقه',
+  // confirmations / alerts
+  confirmDeleteActivity: (name) => `آیا فعالیت «${name}» حذف شود؟`,
+  alertSwitchFailed: (msg) => `تغییر ناموفق بود: ${msg}`,
+  alertSaveFailed: (msg) => `ذخیره ناموفق بود: ${msg}`,
 
-  // ---------- auth-helper ----------
+  // auth-helper
   helperTitle: 'ابزار ساخت auth.json',
-  helperIntroHtml:
-    'این فایل را <strong>به‌صورت محلی</strong> باز کنید ' +
-    '(<code>file://</code>). رمزها و توکن‌ها را در صفحه‌های میزبانی‌شده وارد نکنید.',
-  helperUser1: 'کاربر ۱',
-  helperUser2: 'کاربر ۲',
-  helperUsernamePlaceholder: 'نام کاربری (لاتین، مثل alice)',
-  helperPasswordPlaceholder: 'رمز عبور (کلید رمزگشایی)',
-  helperTokenPlaceholder: 'توکن گیت‌هاب (github_pat_...)',
-  helperGenerate: 'تولید auth.json',
-  helperOutputHint: 'خروجی زیر را در فایل auth.json در ریشهٔ مخزن Study کپی کنید.',
-  helperOutputInitial: '(روی «تولید auth.json» بزنید)',
-  helperEncrypting: 'در حال رمزگذاری… (چند ثانیه طول می‌کشد)',
-  helperFillAtLeastOne: 'حداقل یک کاربر را پر کنید (نام کاربری + رمز + توکن).',
+  helperEncrypting: 'در حال رمزگذاری…',
+  helperFillAtLeastOne: 'حداقل یک کاربر را پر کنید.',
   helperErrorPrefix: 'خطا: ',
 
-  // ---------- confirmations ----------
-  confirmDeleteActivity: (name) => `آیا فعالیت «${name}» حذف شود؟`,
+  // helper: default activity names
+  defaultActivities: ['مطالعه', 'غذا', 'حمام', 'خرید', 'خواب', 'گوشی', 'رفت‌وآمد', 'کلاس'],
 
-  // ---------- alert wrapper messages ----------
-  alertSwitchFailed: (msg) => `تغییر ناموفق بود: ${msg}`,
-  alertSaveFailed: (msg) => `ذخیره ناموفق بود: ${msg}`
+  // studying keys (for efficiency)
+  studyingKeys: ['مطالعه', 'studying']
 };
 
-// ---------- number / date formatting helpers ----------
+// ---------- number / date formatting ----------
 
 const LATIN_TO_PERSIAN = {
   '0': '۰', '1': '۱', '2': '۲', '3': '۳', '4': '۴',
   '5': '۵', '6': '۶', '7': '۷', '8': '۸', '9': '۹'
 };
 
-/** Convert every Latin digit in the input to its Persian counterpart. */
 export function toFa(value) {
   return String(value).replace(/[0-9]/g, d => LATIN_TO_PERSIAN[d]);
 }
 
-const _timeFmt = new Intl.DateTimeFormat('fa-IR', {
-  hour: '2-digit', minute: '2-digit'
+const _timeFmt = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
+const _dateFmt = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+const _dateLongFmt = new Intl.DateTimeFormat('fa-IR', {
+  year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
 });
-const _dateFmt = new Intl.DateTimeFormat('fa-IR', {
-  year: 'numeric', month: '2-digit', day: '2-digit'
-});
 
-/** Format an ISO timestamp as a Persian time-of-day string. */
-export function formatTime(iso) {
-  return _timeFmt.format(new Date(iso));
-}
+export function formatTime(iso) { return _timeFmt.format(new Date(iso)); }
+export function formatDate(iso) { return _dateFmt.format(new Date(iso)); }
+export function formatDateLong(iso) { return _dateLongFmt.format(new Date(iso)); }
 
-/** Format an ISO timestamp as a Jalali date string. */
-export function formatDate(iso) {
-  return _dateFmt.format(new Date(iso));
-}
-
-/**
- * Format a duration in milliseconds as a Persian readable string,
- * e.g. ۲ ساعت و ۳۰ دقیقه / ۵ دقیقه / ۴۵ ثانیه.
- */
 export function formatDuration(ms) {
   if (ms < 0) ms = 0;
   const total = Math.floor(ms / 1000);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
-
   if (h > 0 && m > 0) return `${toFa(h)} ساعت و ${toFa(m)} دقیقه`;
   if (h > 0) return `${toFa(h)} ساعت`;
   if (m > 0 && s > 0) return `${toFa(m)} دقیقه و ${toFa(s)} ثانیه`;
