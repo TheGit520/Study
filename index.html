@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Login screen -->
   <div id="login-screen">
     <h1>درس بخونیم</h1>
     <form id="login-form">
@@ -19,24 +18,54 @@
       <button type="submit">ورود</button>
       <div id="login-error"></div>
     </form>
-    <p class="small-note" hidden>
-      سایت عمومی، احراز هویت در مرورگر. <a href="auth-helper.html">ساخت auth.json</a> · <a href="README.md">راهنما</a>
+    <p class="small-note">
+      سایت عمومی، احراز هویت در مرورگر.
+      <a href="auth-helper.html">ساخت auth.json</a> · <a href="README.md">راهنما</a>
     </p>
   </div>
 
-  <!-- App screen -->
   <div id="app-screen" hidden>
     <header>
       <h1>درس بخونیم</h1>
       <nav>
-        <button data-view="track">ردیابی</button>
+        <button data-view="track">چیکار</button>
         <button data-view="analyze">تحلیل</button>
-        <button data-view="tasks">کارها</button>
-        <button data-view="scoreboard">امتیازات</button>
+        <button data-view="tasks">تسک‌ها</button>
+        <button data-view="scoreboard">امتیازها</button>
         <button id="logout">خروج</button>
       </nav>
     </header>
     <main id="view"></main>
+  </div>
+
+  <!-- Entry editor modal -->
+  <div id="entry-modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h3 id="modal-title">ویرایش</h3>
+      <form id="entry-form">
+        <div class="form-row">
+          <label for="entry-activity">کار</label>
+          <select id="entry-activity" required></select>
+        </div>
+        <div class="form-row">
+          <label for="entry-start">از</label>
+          <input id="entry-start" type="time" required>
+        </div>
+        <div class="form-row">
+          <label for="entry-end">تا</label>
+          <input id="entry-end" type="time" required>
+        </div>
+        <div class="modal-error" id="entry-error"></div>
+        <div class="modal-actions">
+          <button type="submit">ذخیره</button>
+          <button type="button" id="entry-cancel">انصراف</button>
+          <span style="flex: 1"></span>
+          <button type="button" id="entry-split">تقسیم</button>
+          <button type="button" id="entry-delete">حذف</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
