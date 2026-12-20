@@ -145,8 +145,12 @@ form button:hover { background: #3a8ce6; }
 }
 .activity-row {
   display: flex;
-  align-items: center;      /* vertically centered */
-  justify-content: space-between;  /* label left, swatch right */
+  align-items: center;
+  direction: rtl;      /* swatch (first child) → right edge */
+  gap: 0.5rem;         /* space between swatch and text */
+}
+.activity-row .color-swatch {
+  margin: 0;           /* remove old margin rule */
 }
 
 /* ===== Secondary buttons ===== */
