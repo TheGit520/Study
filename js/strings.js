@@ -183,9 +183,9 @@ export function formatDuration(ms) {
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
 
-  if (h > 0 && m > 0) return `${toFa(h)} ساعت و ${toFa(m)} دقیقه`;
+  if (h > 0 && m > 0) return `${toFa(h)}س ${toFa(m)}د`;
   if (h > 0) return `${toFa(h)} ساعت`;
-  if (m > 0 && s > 0) return `${toFa(m)} دقیقه و ${toFa(s)} ثانیه`;
+  if (m > 0 && s > 0) return `${toFa(m)}د ${toFa(s)}ث`;
   if (m > 0) return `${toFa(m)} دقیقه`;
   return `${toFa(s)} ثانیه`;
 }
