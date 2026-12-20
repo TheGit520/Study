@@ -138,8 +138,8 @@ form button:hover { background: #3a8ce6; }
 /* ===== Color swatch in activity list & entry lists ===== */
 .color-swatch {
   display: inline-block;
-  width: 15px;
-  height: 15px;
+  width: 10px;
+  height: 10px;
   border-radius: 2px;
   flex-shrink: 0;
 }
