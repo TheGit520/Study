@@ -390,9 +390,6 @@ function render() {
       viewEl.innerHTML = renderTasks();
       attachTasksHandlers();
       break;
-    case 'scoreboard':
-      viewEl.innerHTML = renderScoreboard();
-      break;
   }
 }
 
@@ -1114,6 +1111,7 @@ function renderTasks() {
       </h2>
       <ul class="task-list">${theirList}</ul>
     </section>
+    ${renderScoreboard()}
   `;
 }
 
