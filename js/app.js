@@ -100,6 +100,20 @@ function toLocalDatetime(iso) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+function floorToMinuteIso(iso) {
+  const d = new Date(iso);
+  d.setSeconds(0, 0);
+  return d.toISOString();
+}
+
+function normalizeEntry(e) {
+  return {
+    ...e,
+    start: floorToMinuteIso(e.start),
+    end: e.end ? floorToMinuteIso(e.end) : null
+  };
+}
+
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -144,7 +158,8 @@ async function fetchDay(username, dateStr, { fresh = false } = {}) {
 
   const path = `db/logs/${username}/${dateStr}.json`;
   const r = await state.me.client.getFile(path);
-  const entries = Array.isArray(r?.content) ? r.content : [];
+  const raw = Array.isArray(r?.content) ? r.content : [];
+  const entries = raw.map(normalizeEntry);
   state.dayCache.set(key, { entries, sha: r?.sha });
   return entries;
 }
@@ -390,7 +405,7 @@ async function saveActivities() {
 // ============================================================
 async function switchActivity(activityName) {
   const today = localDateStr(new Date());
-  const now = new Date().toISOString();
+  const now = floorToMinuteIso(new Date().toISOString());
   state.writing = true;
 
   try {
@@ -1049,8 +1064,8 @@ async function handleEditorSave() {
 
   if (!startVal) { errorEl.textContent = STR.editorErrorNoStart; return; }
 
-  const startISO = new Date(startVal).toISOString();
-  const endISO = endVal ? new Date(endVal).toISOString() : null;
+  const startISO = floorToMinuteIso(new Date(startVal).toISOString());
+  const endISO = endVal ? floorToMinuteIso(new Date(endVal).toISOString()) : null;
 
   state.writing = true;
   try {
@@ -1118,7 +1133,7 @@ async function handleEditorSplit() {
   splitDate.setHours(hh, mm, 0, 0);
   const splitISO = splitDate.toISOString();
 
-  const endISO = entry.end || new Date().toISOString();
+  const endISO = entry.end || floorToMinuteIso(new Date().toISOString());
   if (new Date(splitISO) <= new Date(entry.start) || new Date(splitISO) >= new Date(endISO)) {
     alert(STR.editorSplitOutOfRange);
     return;
