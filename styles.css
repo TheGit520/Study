@@ -691,50 +691,19 @@ select:focus-visible {
   * { transition: none !important; }
 }
 
-
-/* ============================================================
-   Horizontal scroll containers + overflow guards
-   ============================================================ */
-
-.scroll-x {
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #30363d transparent;
-  /* keep vertical rhythm inside cards */
-  padding-bottom: 2px;
+/* Stacked entry times — start on top, end below */
+.entry-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: auto;
+  line-height: 1.2;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  white-space: nowrap;
 }
-.scroll-x > table {
-  /* let the table be as wide as its content needs, but not wider than
-     the card on wide screens */
-  min-width: 100%;
-  width: max-content;
-  max-width: none;
-}
-/* subtle scrollbar on WebKit */
-.scroll-x::-webkit-scrollbar { height: 8px; }
-.scroll-x::-webkit-scrollbar-thumb {
-  background: #30363d;
-  border-radius: 4px;
-}
-
-/* Timeline axis: stop edge ticks from poking out of the bar */
-.tl-axis { overflow: hidden; }
-.tl-tick:first-child { transform: translateX(0); }
-.tl-tick:last-child  { transform: translateX(-100%); }
-
-/* Fixed min-widths → let them shrink on narrow screens */
-form input[type="text"],
-form input:not([type]) { min-width: 0; flex: 1 1 120px; }
-
-.date-label { min-width: 0; flex: 1; }
-.entry-time { min-width: 0; white-space: normal; }
-
-/* Grid/flex children must be allowed to shrink */
-.track-grid > *,
-.summary-grid > * { min-width: 0; }
-
-/* Defensive: don't let any single stray element scroll the page */
-main { overflow-x: clip; }
+.entry-time-start { color: #c9d1d9; font-weight: 500; }
+.entry-time-end   { color: #8b949e; }
