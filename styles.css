@@ -468,3 +468,225 @@ td .color-swatch { margin-inline-end: 0.4rem; }
   border-color: #5c2329;
 }
 .modal-actions button:hover { filter: brightness(1.15); }
+
+/* ============================================================
+   Polish overrides — append to styles.css
+   ============================================================ */
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1c2128;
+  --surface-3: #21262d;
+  --border: #30363d;
+  --border-soft: #21262d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-dim: #6e7681;
+  --accent: #4a9eff;
+  --accent-hover: #3a8ce6;
+  --danger: #ff7b72;
+  --success: #3fb950;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --transition: 120ms ease;
+}
+
+/* Base rhythm */
+html, body { line-height: 1.6; }
+main { padding: var(--space-5) var(--space-4); }
+
+/* Cards: quieter border, no heavy shadow */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+  box-shadow: none;
+}
+.card h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+  margin: 0 0 var(--space-3);
+}
+
+/* Header: flatter, calmer */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+}
+header h1 { font-weight: 600; letter-spacing: 0.01em; }
+
+/* Nav: unified button styling */
+nav button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+nav button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+nav button.active {
+  background: var(--surface-3);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Buttons: one hierarchy, consistent transitions */
+.activity-btn,
+.range-selector button,
+.date-selector button,
+.btn-secondary,
+.modal-actions button,
+form button {
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), color var(--transition),
+              border-color var(--transition), filter var(--transition);
+  font-weight: 500;
+}
+.activity-btn,
+.range-selector button,
+.date-selector button,
+.btn-secondary,
+.modal-actions button {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.activity-btn:hover,
+.range-selector button:hover,
+.date-selector button:hover,
+.btn-secondary:hover,
+.modal-actions button:hover {
+  background: #2d333b;
+}
+.activity-btn.active,
+.range-selector button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.modal-actions button.primary,
+form button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.modal-actions button.primary:hover,
+form button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.modal-actions button.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: transparent;
+}
+.modal-actions button.danger:hover {
+  background: #2a1215;
+  border-color: #5c2329;
+}
+
+/* Inputs: consistent look + focus ring */
+.activity-input,
+form input,
+#login-form select,
+#login-form input,
+.modal-content input,
+.modal-content select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.activity-input:focus,
+form input:focus,
+#login-form select:focus,
+#login-form input:focus,
+.modal-content input:focus,
+.modal-content select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.25);
+}
+
+/* Tables: lighter, clearer */
+th {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: none;
+  border-bottom: 1px solid var(--border);
+}
+td { border-bottom: 1px solid var(--border-soft); }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* Task list: subtler separators */
+.task-list li { border-bottom: 1px solid var(--border-soft); padding: 0.6rem 0.25rem; }
+.task-points { color: var(--text-dim); font-size: 0.85rem; }
+
+/* Timeline: calmer gaps, cleaner segments */
+.tl-bar {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.tl-gap {
+  background: repeating-linear-gradient(
+    45deg, transparent 0, transparent 5px,
+    rgba(255,255,255,0.03) 5px, rgba(255,255,255,0.03) 10px
+  );
+}
+.tl-gap:hover { background: rgba(74, 158, 255, 0.12); }
+.tl-seg { border-left: none; }
+.tl-seg:hover { filter: brightness(1.15); outline: 2px solid var(--text); outline-offset: -2px; }
+.tl-now { background: var(--danger); opacity: 0.9; }
+.tl-axis { color: var(--text-dim); }
+
+/* Entry list: aligned numerics */
+.entry-time, .entry-duration {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.entry-list li { border-bottom: 1px solid var(--border-soft); }
+
+/* Muted helper text everywhere */
+.small-note, .live-note { color: var(--text-muted); }
+
+/* Login: calmer card */
+#login-screen {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+#login-form button { transition: background var(--transition); }
+
+/* Modal: lighter backdrop */
+.modal { background: rgba(1, 4, 9, 0.75); }
+.modal-content { border: 1px solid var(--border); }
+
+/* Focus visibility for keyboard users */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
