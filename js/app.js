@@ -381,16 +381,6 @@ function stopPolling() {
 // ============================================================
 // Rendering dispatcher
 // ============================================================
-function wrapTablesForScroll(root = document.getElementById('view')) {
-  root.querySelectorAll('table').forEach(table => {
-    if (table.parentElement?.classList.contains('scroll-x')) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'scroll-x';
-    table.parentNode.insertBefore(wrap, table);
-    wrap.appendChild(table);
-  });
-}
-
 function render() {
   if (!state.me) return;
 
@@ -414,7 +404,6 @@ function render() {
       attachTasksHandlers();
       break;
   }
-  wrapTablesForScroll();
 }
 
 // ============================================================
@@ -667,7 +656,10 @@ function renderEntryList(entries, isToday, { editable }) {
       ? new Date(e.end).getTime() - new Date(e.start).getTime()
       : Date.now() - new Date(e.start).getTime();
     return `<li>
-      <span class="entry-time">${formatTime(e.start)} – ${endStr}</span>
+      <span class="entry-time">
+        <span class="entry-time-start">${formatTime(e.start)}</span>
+        <span class="entry-time-end">${endStr}</span>
+      </span>
       <span class="entry-activity">
         <span class="color-swatch" style="background:${getColor(e.activity)}"></span>${esc(e.activity)}
       </span>
