@@ -10,6 +10,8 @@ export const STR = {
   delete: 'حذف',
   saveFailed: 'ذخیره ناموفق بود',
   switchFailed: 'تغییر ناموفق بود',
+  durationLessThanMinute: 'کمتر از ۱د',
+  durationZero: '۰ دقیقه',
 
   // ---------- login ----------
   loginTitle: 'درس بخونیم',
@@ -178,14 +180,12 @@ export function formatDateStr(dateStr) {
  */
 export function formatDuration(ms) {
   if (ms < 0) ms = 0;
-  const total = Math.floor(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
+  const totalMinutes = Math.floor(ms / 60000);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
 
   if (h > 0 && m > 0) return `${toFa(h)}س ${toFa(m)}د`;
-  if (h > 0) return `${toFa(h)} ساعت`;
-  if (m > 0 && s > 0) return `${toFa(m)} دقیقه`;
-  if (m > 0) return `${toFa(m)} دقیقه`;
-  return `${toFa(s)} ثانیه`;
+  if (h > 0) return `${toFa(h)}س ۰د`;
+  if (m > 0) return `۰س ${toFa(m)}د`;
+  return ms > 0 ? STR.durationLessThanMinute : STR.durationZero;
 }
