@@ -185,7 +185,7 @@ export function formatDuration(ms) {
 
   if (h > 0 && m > 0) return `${toFa(h)}س ${toFa(m)}د`;
   if (h > 0) return `${toFa(h)} ساعت`;
-  if (m > 0 && s > 0) return `${toFa(m)}د ${toFa(s)}ث`;
+  if (m > 0 && s > 0) return `${toFa(m)} دقیقه`;
   if (m > 0) return `${toFa(m)} دقیقه`;
   return `${toFa(s)} ثانیه`;
 }
