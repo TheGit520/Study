@@ -624,14 +624,16 @@ function renderAnalyzeDay() {
           <div>${STR.analyzeEfficiencyTracked}: ${toFa(parSum.efficiency.toFixed(1))}٪</div>
         </div>
       </div>
-      <table style="margin-top:1rem">
-        <thead><tr>
-          <th>${STR.analyzeActivity}</th>
-          <th><bdi>${esc(state.me.username)}</bdi></th>
-          <th><bdi>${esc(state.partner.username)}</bdi></th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table style="margin-top:1rem">
+          <thead><tr>
+            <th>${STR.analyzeActivity}</th>
+            <th><bdi>${esc(state.me.username)}</bdi></th>
+            <th><bdi>${esc(state.partner.username)}</bdi></th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
     </section>
 
     <section class="card">
@@ -758,16 +760,18 @@ function renderAnalyzeRange() {
 
     <section class="card">
       <h2>${STR.analyzeRangeTitle[range]} (${toFa(days.length)} روز)</h2>
-      <table>
-        <thead><tr>
-          <th>${STR.analyzeActivity}</th>
-          <th><bdi>${esc(state.me.username)}</bdi></th>
-          <th><bdi>${esc(state.partner.username)}</bdi></th>
-          <th>میانگین روزانه (${toFa('من')})</th>
-          <th>میانگین روزانه (${toFa('پارتنر')})</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>${STR.analyzeActivity}</th>
+            <th><bdi>${esc(state.me.username)}</bdi></th>
+            <th><bdi>${esc(state.partner.username)}</bdi></th>
+            <th>میانگین روزانه (${toFa('من')})</th>
+            <th>میانگین روزانه (${toFa('پارتنر')})</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
     </section>
 
     <section class="card">
@@ -1217,16 +1221,18 @@ function renderScoreboard() {
   return `
     <section class="card">
       <h2>${STR.scoreboardTitle}</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>${STR.scoreboardRange}</th>
-            <th><bdi>${esc(state.me.username)}</bdi></th>
-            <th><bdi>${esc(state.partner.username)}</bdi></th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>${STR.scoreboardRange}</th>
+              <th><bdi>${esc(state.me.username)}</bdi></th>
+              <th><bdi>${esc(state.partner.username)}</bdi></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
     </section>
   `;
 }
