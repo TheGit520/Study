@@ -707,3 +707,24 @@ select:focus-visible {
 }
 .entry-time-start { color: #c9d1d9; font-weight: 500; }
 .entry-time-end   { color: #8b949e; }
+
+.install-btn {
+  position: fixed;
+  inset-inline-start: 1rem;   /* logical: left in LTR, right in RTL */
+  inset-block-end: 1rem;      /* bottom */
+  z-index: 900;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent, #4a9eff);
+  background: var(--accent, #4a9eff);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.install-btn:hover { filter: brightness(1.1); }
+.install-btn:active { transform: scale(0.97); }
+.install-btn:disabled { opacity: 0.6; cursor: default; }
