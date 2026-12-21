@@ -707,3 +707,46 @@ select:focus-visible {
 }
 .entry-time-start { color: #c9d1d9; font-weight: 500; }
 .entry-time-end   { color: #8b949e; }
+
+/* ============================================================
+   Horizontal scroll for wide data displays (tables, future charts)
+   ============================================================ */
+.table-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;   /* momentum scroll on iOS */
+  max-width: 100%;
+  margin-block: 0.5rem;
+  /* Pull the scroll area out to the card edges so content doesn't
+     look cramped against the padding, while keeping visual alignment. */
+  margin-inline: calc(var(--space-5, 1.5rem) * -1);
+  padding-inline: var(--space-5, 1.5rem);
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
+.table-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Let the table keep its natural width instead of squeezing to the viewport */
+.table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  margin-top: 0;
+  border-collapse: collapse;
+}
+.table-scroll th,
+.table-scroll td {
+  white-space: nowrap;   /* short values: activity names, times, percents */
+  padding: 0.55rem 0.75rem;
+}
+
+/* If you ever render a Chart.js canvas or another block inside a card,
+   wrap it in .table-scroll too and give it a min-width: */
+.table-scroll canvas,
+.table-scroll > .chart-wrap {
+  min-width: 520px;      /* forces scroll on narrow screens */
+}
