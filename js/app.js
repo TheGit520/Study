@@ -52,6 +52,35 @@ const state = {
 };
 
 // ============================================================
+// Session persistence (auto-login)
+// ============================================================
+const SESSION_KEY = 'study.session';
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+function saveSession(username, token) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      username, token, savedAt: Date.now()
+    }));
+  } catch { /* private mode / storage full — ignore */ }
+}
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s?.username || !s?.token) return null;
+    if (s.savedAt && Date.now() - s.savedAt > SESSION_MAX_AGE_MS) return null;
+    return s;
+  } catch { return null; }
+}
+
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch {}
+}
+
+// ============================================================
 // Small helpers
 // ============================================================
 function localDateStr(dateOrIso) {
@@ -200,7 +229,70 @@ async function init() {
   } catch (e) {
     console.error(e);
     document.getElementById('login-error').textContent = STR.loginLoadError;
+    return;
   }
+
+  // Auto-login: reuse the saved token if it's still valid
+  const session = loadSession();
+  if (!session) return;
+
+  if (!state.auth[session.username]) {
+    clearSession();
+    return;
+  }
+
+  const submitBtn = document.querySelector('#login-form button');
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    await enterApp(session.username, session.token);
+  } catch (err) {
+    console.warn('Auto-login failed', err);
+    clearSession();                        // fall back to the login screen
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+// ============================================================
+// Enter the app (shared by password login + auto-login)
+// ============================================================
+async function enterApp(username, token) {
+  const client = new GitHubClient(state.config.owner, state.config.repo, token);
+
+  // Token sanity check: try reading activities.json (creates if missing)
+  const actRaw = await client.getFile('db/activities.json').catch(err => {
+    if (String(err.message).includes('401')) throw new Error('INVALID');
+    throw err;
+  });
+
+  const partnerName = Object.keys(state.auth).find(u => u !== username);
+  if (!partnerName) throw new Error('No partner configured');
+
+  state.me = {
+    username, token, client,
+    activities: migrateActivities(actRaw?.content),
+    tasks: []
+  };
+  state.partner = { username: partnerName, tasks: [] };
+  state.dayCache = new Map();
+
+  if (state.me.activities.length === 0) {
+    state.me.activities = [...DEFAULT_ACTIVITIES];
+    await saveActivities();
+  }
+
+  const today = localDateStr(new Date());
+  state.viewDate = today;
+  await Promise.all([
+    ensureDayLoaded(today, { fresh: true }),
+    loadTasks()
+  ]);
+
+  document.getElementById('login-screen').hidden = true;
+  document.getElementById('app-screen').hidden = false;
+
+  startPolling();
+  render();
 }
 
 // ============================================================
@@ -221,43 +313,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     if (!entry) throw new Error('INVALID');
 
     const token = await decryptToken(entry, password);
-    const client = new GitHubClient(state.config.owner, state.config.repo, token);
-
-    // Token sanity check: try reading activities.json (creates if missing)
-    const actRaw = await client.getFile('db/activities.json').catch(err => {
-      if (String(err.message).includes('401')) throw new Error('INVALID');
-      throw err;
-    });
-
-    const partnerName = Object.keys(state.auth).find(u => u !== username);
-    if (!partnerName) throw new Error('No partner configured');
-
-    state.me = {
-      username, token, client,
-      activities: migrateActivities(actRaw?.content),
-      tasks: []
-    };
-    state.partner = { username: partnerName, tasks: [] };
-    state.dayCache = new Map();
-
-    if (state.me.activities.length === 0) {
-      state.me.activities = [...DEFAULT_ACTIVITIES];
-      await saveActivities();
-    }
-
-    // Load today's entries + tasks for both users
-    const today = localDateStr(new Date());
-    state.viewDate = today;
-    await Promise.all([
-      ensureDayLoaded(today, { fresh: true }),
-      loadTasks()
-    ]);
-
-    document.getElementById('login-screen').hidden = true;
-    document.getElementById('app-screen').hidden = false;
-
-    startPolling();
-    render();
+    await enterApp(username, token);
+    saveSession(username, token);          // remember for next visit
   } catch (err) {
     console.error(err);
     errorEl.textContent = err.message === 'INVALID'
@@ -270,6 +327,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
 document.getElementById('logout').addEventListener('click', () => {
   stopPolling();
+  clearSession();
   if (state.me) { state.me.token = null; state.me.client = null; }
   state.me = null;
   state.partner = null;
