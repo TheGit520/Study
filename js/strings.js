@@ -183,9 +183,5 @@ export function formatDuration(ms) {
   const totalMinutes = Math.floor(ms / 60000);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
-
-  if (h > 0 && m > 0) return `${toFa(h)}س ${toFa(m)}د`;
-  if (h > 0) return `${toFa(h)}س ۰د`;
-  if (m > 0) return `۰س ${toFa(m)}د`;
-  return ms > 0 ? STR.durationLessThanMinute : STR.durationZero;
+  return `${toFa(String(h).padStart(2, '0'))}:${toFa(String(m).padStart(2, '0'))}`;
 }
