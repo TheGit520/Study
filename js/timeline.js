@@ -77,7 +77,7 @@ export function renderDayBar({ entries, dateStr, isToday, colors, owner }) {
     const durMs = (seg.end - seg.start) * 60000;
     const tip = `${seg.entry.activity} — ${startStr} تا ${endStr} — ${formatDuration(durMs)}`;
 
-    return `<div class="tl-seg ${seg.isLive ? 'live' : ''}" style="left:${left}%;width:${width}%;background:${color}"
+    return `<div class="tl-seg" style="left:${left}%;width:${width}%;background:${color}"
               data-entry-id="${seg.entry.id}"
               data-owner="${owner}"
               data-tooltip="${escAttr(tip)}"></div>`;
