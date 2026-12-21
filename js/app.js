@@ -4,6 +4,7 @@ import {
   STR, toFa, formatTime, formatDuration, formatDateStr
 } from './strings.js';
 import { renderDayBar, localMinutes, nowMinutes } from './timeline.js';
+import { setupInstallButton } from './install.js';
 
 const DAY_MINUTES = 1440;
 const STUDYING_KEYS = ['درس', 'کلاس'];
@@ -1290,3 +1291,4 @@ function renderScoreboard() {
 }
 
 init();
+setupInstallButton();
