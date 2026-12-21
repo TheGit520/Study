@@ -381,6 +381,16 @@ function stopPolling() {
 // ============================================================
 // Rendering dispatcher
 // ============================================================
+function wrapTablesForScroll(root = document.getElementById('view')) {
+  root.querySelectorAll('table').forEach(table => {
+    if (table.parentElement?.classList.contains('scroll-x')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'scroll-x';
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
+}
+
 function render() {
   if (!state.me) return;
 
@@ -404,6 +414,7 @@ function render() {
       attachTasksHandlers();
       break;
   }
+  wrapTablesForScroll();
 }
 
 // ============================================================
