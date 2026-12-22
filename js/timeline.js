@@ -73,7 +73,7 @@ export function renderDayBar({ entries, dateStr, isToday, colors, owner }) {
 
     const color = colors[seg.entry.activity] || '#9ca3af';
     const startStr = formatTime(seg.entry.start);
-    const endStr = seg.entry.end ? formatTime(seg.entry.end) : 'الان';
+    const endStr = seg.entry.end ? formatTime(seg.entry.end) : (isToday ? 'الان' : '۲۳:۵۹');
     const durMs = (seg.end - seg.start) * 60000;
     const tip = `${seg.entry.activity} — ${startStr} تا ${endStr} — ${formatDuration(durMs)}`;
 
