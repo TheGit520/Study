@@ -188,6 +188,47 @@ function getCurrentEntry(username, dateStr = localDateStr(new Date())) {
 }
 
 // ============================================================
+// Midnight rollover — continue open entries into the new day
+// ============================================================
+async function rolloverOpenEntries() {
+  const today = localDateStr(new Date());
+  const yesterday = shiftDate(today, -1);
+
+  for (const user of [state.me, state.partner]) {
+    const username = user.username;
+
+    // If today already has an open entry, the user is actively tracking — skip
+    const todayEntries = cacheGet(username, today) || [];
+    if (todayEntries.some(e => e.end === null)) continue;
+
+    // Check yesterday for open entries
+    const yesterdayEntries = await fetchDay(username, yesterday, { fresh: true });
+    const openYesterday = yesterdayEntries.filter(e => e.end === null);
+    if (openYesterday.length === 0) continue;
+
+    // Close yesterday's open entries at 23:59
+    const [y, m, d] = yesterday.split('-').map(Number);
+    const endOfYesterday = new Date(y, m - 1, d, 23, 59, 0, 0).toISOString();
+    const closedYesterday = yesterdayEntries.map(e =>
+      e.end === null ? { ...e, end: endOfYesterday } : e
+    );
+
+    // Continue them in today from 00:00
+    const [ty, tm, td] = today.split('-').map(Number);
+    const startOfToday = new Date(ty, tm - 1, td, 0, 0, 0, 0).toISOString();
+    const continued = openYesterday.map(e => ({
+      id: crypto.randomUUID(),
+      activity: e.activity,
+      start: startOfToday,
+      end: null
+    }));
+
+    await saveDay(username, yesterday, closedYesterday);
+    await saveDay(username, today, [...todayEntries, ...continued]);
+  }
+}
+
+// ============================================================
 // Validation
 // ============================================================
 function effectiveEndMs(e) {
@@ -303,10 +344,12 @@ async function enterApp(username, token) {
     ensureDayLoaded(today, { fresh: true }),
     loadTasks()
   ]);
-
+  
+  await rolloverOpenEntries();          // <-- add this
+  
   document.getElementById('login-screen').hidden = true;
   document.getElementById('app-screen').hidden = false;
-
+  
   startPolling();
   render();
 }
@@ -405,6 +448,7 @@ async function saveActivities() {
 // ============================================================
 async function switchActivity(activityName) {
   const today = localDateStr(new Date());
+  const yesterday = shiftDate(today, -1);
   const now = floorToMinuteIso(new Date().toISOString());
   state.writing = true;
 
@@ -413,7 +457,6 @@ async function switchActivity(activityName) {
     const updated = entries.map(e => e.end === null ? { ...e, end: now } : e);
 
     if (activityName) {
-      // Prevent overlap: new live entry starts at `now`; make sure nothing else extends past it
       updated.push({
         id: crypto.randomUUID(),
         activity: activityName,
@@ -423,6 +466,18 @@ async function switchActivity(activityName) {
     }
 
     await saveDay(state.me.username, today, updated);
+
+    // Safety net: close any open entries left in yesterday's file
+    const yesterdayEntries = await fetchDay(state.me.username, yesterday, { fresh: true });
+    if (yesterdayEntries.some(e => e.end === null)) {
+      const [y, m, d] = yesterday.split('-').map(Number);
+      const endOfYesterday = new Date(y, m - 1, d, 23, 59, 0, 0).toISOString();
+      await saveDay(
+        state.me.username,
+        yesterday,
+        yesterdayEntries.map(e => e.end === null ? { ...e, end: endOfYesterday } : e)
+      );
+    }
   } finally {
     state.writing = false;
   }
@@ -440,6 +495,7 @@ function startPolling() {
     try {
       const today = localDateStr(new Date());
       await ensureDayLoaded(today, { fresh: true });
+      await rolloverOpenEntries();       // <-- add this
       await loadTasks();
       render();
     } catch (e) {
@@ -725,10 +781,18 @@ function renderEntryList(entries, isToday, { editable }) {
   const sorted = [...entries].sort((a, b) => new Date(a.start) - new Date(b.start));
 
   return `<ul class="entry-list">${sorted.map(e => {
-    const endStr = e.end ? formatTime(e.end) : 'الان';
-    const durMs = e.end
-      ? new Date(e.end).getTime() - new Date(e.start).getTime()
-      : Date.now() - new Date(e.start).getTime();
+    const endStr = e.end ? formatTime(e.end) : (isToday ? 'الان' : '۲۳:۵۹');
+    const endMs = e.end
+      ? new Date(e.end).getTime()
+      : (isToday
+          ? Date.now()
+          : new Date(
+              new Date(e.start).getFullYear(),
+              new Date(e.start).getMonth(),
+              new Date(e.start).getDate(),
+              23, 59, 0, 0
+            ).getTime());
+    const durMs = endMs - new Date(e.start).getTime();
     return `<li>
       <span class="entry-time">
         <span class="entry-time-start">${formatTime(e.start)}</span>
