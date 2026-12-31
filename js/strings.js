@@ -142,7 +142,7 @@ export const STR = {
   liveBannerBothWorkingTitle: '🔥 با هم داریم میخونیم',
   liveBannerBothWorkingDesc: 'عالی داریم پیش میریم :]',
   liveBannerBothOnlineTitle: '👟 بزن بریم؟',
-  liveBannerBothOnlineDesc: 'یکی هنوز فعالیتی شروع نکرده...',
+  liveBannerBothOnlineDesc: 'یکی هنوز شروع نکرده...',
   liveBannerOnlyMeTitle: '💪 آفلاینه ولی تنها نیستی',
   liveBannerOnlyMeDesc: 'وقتی برگرده میبینه داری میخونی :]',
   liveBannerOnlyPartnerTitle: '😴 آفلاین شدی',
