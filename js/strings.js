@@ -141,8 +141,8 @@ export const STR = {
   // ---------- live ----------
   liveBannerBothWorkingTitle: '🔥 با هم داریم میخونیم',
   liveBannerBothWorkingDesc: 'عالی داریم پیش میریم :]',
-  liveBannerBothOnlineTitle: '👟 بزن بریم؟',
-  liveBannerBothOnlineDesc: 'یکی هنوز شروع نکرده...',
+  liveBannerChooseStudyTitle: '👟 بزن بریم؟',
+  liveBannerChooseStudyDesc: 'یکی هنوز شروع نکرده...',
   liveBannerOnlyMeTitle: '💪 آفلاینه ولی تنها نیستی',
   liveBannerOnlyMeDesc: 'وقتی برگرده میبینه داری میخونی :]',
   liveBannerOnlyPartnerTitle: '😴 آفلاین شدی',
