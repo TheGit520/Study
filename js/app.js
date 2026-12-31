@@ -1,13 +1,16 @@
 import { decryptToken } from './crypto.js';
 import { GitHubClient } from './github.js';
 import {
-  STR, toFa, formatTime, formatDuration, formatDateStr
+  STR, toFa, formatTime, formatDuration, formatDateStr, formatRelativeTime
 } from './strings.js';
 import { renderDayBar, localMinutes, nowMinutes } from './timeline.js';
 import { setupInstallButton } from './install.js';
 
 const DAY_MINUTES = 1440;
-const STUDYING_KEYS = ['درس', 'کلاس'];
+const STUDYING_KEYS = ['درس', 'کلاس', 'آزمون'];
+const PRESENCE_FRESH_MS = 75 * 1000;      // online if lastSeen within this window
+const HEARTBEAT_INTERVAL_MS = 25 * 1000;  // heartbeat write throttle
+const LIVE_UI_TICK_MS = 1000;             // update running timers
 
 const COLOR_PALETTE = [
   '#6366f1', // indigo
@@ -38,6 +41,20 @@ const DEFAULT_ACTIVITIES = [
   { name: 'کلاس', color: '#f97316' }
 ];
 
+function initialLiveState() {
+  return {
+    myLastSeen: null,
+    partnerLastSeen: null,
+    partnerLive: false,
+    heartbeatTimer: null,
+    uiTimer: null,
+    heartbeatBusy: false,
+    lastHeartbeatWrite: 0,
+    bothStudyingSince: null,
+    writeChain: Promise.resolve()
+  };
+}
+
 const state = {
   config: null,
   auth: null,
@@ -49,6 +66,7 @@ const state = {
   pollTimer: null,
   writing: false,
   editor: null,
+  live: initialLiveState(),
   dayCache: new Map() // `${username}/${dateStr}` → { entries, sha }
 };
 
@@ -229,6 +247,145 @@ async function rolloverOpenEntries() {
 }
 
 // ============================================================
+// Live presence (heartbeat + partner read)
+// ============================================================
+function presencePath(username) {
+  return `db/presence/${username}.json`;
+}
+
+function isLiveActive() {
+  return !!state.me?.client && state.view === 'live' && !document.hidden;
+}
+
+function isPresenceOnline(lastSeen, liveFlag, now = Date.now()) {
+  if (!lastSeen) return false;
+  if (liveFlag === false) return false;
+  const t = new Date(lastSeen).getTime();
+  if (!Number.isFinite(t)) return false;
+  return now - t <= PRESENCE_FRESH_MS;
+}
+
+function writePresenceQueued(live) {
+  if (!state.me?.client || !state.me.username) return Promise.resolve();
+
+  const username = state.me.username;
+  const iso = new Date().toISOString();
+
+  const run = async () => {
+    if (!state.me?.client) return;
+    await state.me.client.putFileWithRetry(
+      presencePath(username),
+      { lastSeen: iso, live: !!live },
+      `Presence ${username}`
+    );
+    if (state.me?.username === username) {
+      state.live.myLastSeen = iso;
+    }
+  };
+
+  state.live.writeChain = (state.live.writeChain || Promise.resolve())
+    .catch(() => {})
+    .then(run);
+
+  return state.live.writeChain;
+}
+
+async function heartbeat({ force = false } = {}) {
+  if (!isLiveActive()) return;
+  if (state.live.heartbeatBusy) return;
+
+  const now = Date.now();
+  if (!force && now - state.live.lastHeartbeatWrite < HEARTBEAT_INTERVAL_MS - 2000) {
+    return;
+  }
+
+  state.live.heartbeatBusy = true;
+  try {
+    await writePresenceQueued(true);
+    state.live.lastHeartbeatWrite = Date.now();
+  } catch (e) {
+    console.warn('Presence heartbeat failed', e);
+  } finally {
+    state.live.heartbeatBusy = false;
+  }
+}
+
+function stopLiveTimers() {
+  if (state.live.heartbeatTimer) {
+    clearInterval(state.live.heartbeatTimer);
+    state.live.heartbeatTimer = null;
+  }
+  if (state.live.uiTimer) {
+    clearInterval(state.live.uiTimer);
+    state.live.uiTimer = null;
+  }
+}
+
+async function startLivePresence() {
+  if (!state.me?.client) return;
+
+  stopLiveTimers();
+  await heartbeat({ force: true });
+
+  if (!isLiveActive()) return;
+
+  state.live.heartbeatTimer = setInterval(() => {
+    if (!isLiveActive()) {
+      stopLiveTimers();
+      return;
+    }
+    heartbeat();
+  }, HEARTBEAT_INTERVAL_MS);
+
+  state.live.uiTimer = setInterval(updateLiveTimers, LIVE_UI_TICK_MS);
+}
+
+async function stopLivePresence({ writeOffline = false } = {}) {
+  stopLiveTimers();
+  state.live.bothStudyingSince = null;
+
+  if (writeOffline && state.me?.client && state.me?.token) {
+    try {
+      await writePresenceQueued(false);
+    } catch (e) {
+      console.warn('Presence offline write failed', e);
+    }
+  }
+}
+
+async function refreshPartnerPresence() {
+  if (!state.me?.client || !state.partner) return;
+
+  try {
+    const r = await state.me.client.getFile(presencePath(state.partner.username));
+    const c = r?.content;
+    state.live.partnerLastSeen = c?.lastSeen || null;
+    state.live.partnerLive = !!c?.live;
+  } catch (e) {
+    console.warn('Presence read failed', e);
+  }
+}
+
+function updateLiveTimers() {
+  if (!state.me || state.view !== 'live') return;
+
+  const now = Date.now();
+
+  document.querySelectorAll('[data-live-elapsed]').forEach(el => {
+    const start = el.dataset.liveElapsed;
+    if (!start) return;
+    const ms = now - new Date(start).getTime();
+    el.textContent = formatDuration(Math.max(0, ms));
+  });
+
+  document.querySelectorAll('[data-live-shared-since]').forEach(el => {
+    const since = Number(el.dataset.liveSharedSince);
+    if (!since) return;
+    el.textContent = formatDuration(Math.max(0, now - since));
+  });
+}
+
+// ============================================================
 // Validation
 // ============================================================
 function effectiveEndMs(e) {
@@ -333,6 +490,9 @@ async function enterApp(username, token) {
   state.partner = { username: partnerName, tasks: [] };
   state.dayCache = new Map();
 
+    state.live = initialLiveState();
+    state.view = 'track';
+
   if (state.me.activities.length === 0) {
     state.me.activities = [...DEFAULT_ACTIVITIES];
     await saveActivities();
@@ -384,22 +544,48 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   }
 });
 
-document.getElementById('logout').addEventListener('click', () => {
+document.getElementById('logout').addEventListener('click', async () => {
   stopPolling();
+  await stopLivePresence({ writeOffline: true });
+
   clearSession();
-  if (state.me) { state.me.token = null; state.me.client = null; }
+
+  if (state.me) {
+    state.me.token = null;
+    state.me.client = null;
+  }
+
   state.me = null;
   state.partner = null;
   state.dayCache = new Map();
+  state.live = initialLiveState();
+  state.view = 'track';
+
   document.getElementById('login-pass').value = '';
   document.getElementById('app-screen').hidden = true;
   document.getElementById('login-screen').hidden = false;
+
   closeEditor();
 });
 
 document.querySelectorAll('nav button[data-view]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    state.view = btn.dataset.view;
+  btn.addEventListener('click', async () => {
+    const newView = btn.dataset.view;
+    const wasLive = state.view === 'live';
+    const willLive = newView === 'live';
+
+    state.view = newView;
+
+    if (wasLive && !willLive) {
+      await stopLivePresence({ writeOffline: true });
+    }
+
+    if (willLive) {
+      await ensureDayLoaded(localDateStr(new Date()));
+      await refreshPartnerPresence();
+      await startLivePresence();
+    }
+
     render();
   });
 });
@@ -495,8 +681,11 @@ function startPolling() {
     try {
       const today = localDateStr(new Date());
       await ensureDayLoaded(today, { fresh: true });
-      await rolloverOpenEntries();       // <-- add this
+      await rolloverOpenEntries();
       await loadTasks();
+      if (state.view === 'live') {
+        await refreshPartnerPresence();
+      }
       render();
     } catch (e) {
       console.warn('Poll failed', e);
@@ -528,6 +717,10 @@ function render() {
       viewEl.innerHTML = renderAnalyze();
       attachAnalyzeHandlers();
       attachTooltips();
+      break;
+    case 'live':
+      viewEl.innerHTML = renderLive();
+      updateLiveTimers();
       break;
     case 'tasks':
       viewEl.innerHTML = renderTasks();
@@ -669,6 +862,142 @@ function attachTrackHandlers() {
     try { await saveActivities(); } catch (e) { alert(STR.alertSaveFailed(e.message)); }
     render();
   });
+}
+
+// ============================================================
+// Live view
+// ============================================================
+function renderLive() {
+  const today = localDateStr(new Date());
+  const now = Date.now();
+
+  const myCurrent = getCurrentEntry(state.me.username, today);
+  const partnerCurrent = getCurrentEntry(state.partner.username, today);
+
+  const myOnline = isLiveActive() && isPresenceOnline(state.live.myLastSeen, true, now);
+  const partnerOnline = isPresenceOnline(
+    state.live.partnerLastSeen,
+    state.live.partnerLive,
+    now
+  );
+
+  const bothWorking = myOnline && partnerOnline && !!myCurrent && !!partnerCurrent;
+
+  if (bothWorking) {
+    if (!state.live.bothStudyingSince) state.live.bothStudyingSince = now;
+  } else {
+    state.live.bothStudyingSince = null;
+  }
+
+  let bannerClass, bannerTitle, bannerDesc;
+
+  if (myOnline && partnerOnline) {
+    if (bothWorking) {
+      bannerClass = 'both-working';
+      bannerTitle = STR.liveBannerBothWorkingTitle;
+      bannerDesc = STR.liveBannerBothWorkingDesc;
+    } else {
+      bannerClass = 'both-online';
+      bannerTitle = STR.liveBannerBothOnlineTitle;
+      bannerDesc = STR.liveBannerBothOnlineDesc;
+    }
+  } else if (myOnline) {
+    bannerClass = 'only-me';
+    bannerTitle = STR.liveBannerOnlyMeTitle;
+    bannerDesc = STR.liveBannerOnlyMeDesc;
+  } else if (partnerOnline) {
+    bannerClass = 'only-partner';
+    bannerTitle = STR.liveBannerOnlyPartnerTitle;
+    bannerDesc = STR.liveBannerOnlyPartnerDesc;
+  } else {
+    bannerClass = 'nobody';
+    bannerTitle = STR.liveBannerNobodyTitle;
+    bannerDesc = STR.liveBannerNobodyDesc;
+  }
+
+  const sharedTimer = bothWorking && state.live.bothStudyingSince
+    ? `<div class="live-shared-timer">
+         ${STR.liveSharedTimerLabel}:
+         <span data-live-shared-since="${state.live.bothStudyingSince}">
+           ${formatDuration(now - state.live.bothStudyingSince)}
+         </span>
+       </div>`
+    : '';
+
+  return `
+    <div class="live-banner ${bannerClass}">
+      <div class="live-banner-title">${bannerTitle}</div>
+      <div class="live-banner-desc">${bannerDesc}</div>
+      ${sharedTimer}
+    </div>
+
+    <div class="live-grid">
+      ${renderLiveUserCard({
+        title: STR.liveYouHeading(esc(state.me.username)),
+        online: myOnline,
+        current: myCurrent,
+        lastSeen: state.live.myLastSeen,
+        isMe: true,
+        now
+      })}
+      ${renderLiveUserCard({
+        title: STR.livePartnerHeading(esc(state.partner.username)),
+        online: partnerOnline,
+        current: partnerCurrent,
+        lastSeen: state.live.partnerLastSeen,
+        isMe: false,
+        now
+      })}
+    </div>
+  `;
+}
+
+function renderLiveUserCard({ title, online, current, lastSeen, isMe, now }) {
+  const status = online ? STR.liveStatusOnline : STR.liveStatusOffline;
+  const dotClass = online ? 'online' : 'offline';
+
+  let detail;
+
+  if (online) {
+    if (current) {
+      detail = `
+        <div class="live-activity-line">
+          <span class="color-swatch" style="background:${getColor(current.activity)}"></span>
+          <span>${esc(current.activity)}</span>
+        </div>
+        <div class="live-timer-line">
+          ${STR.liveElapsedLabel}:
+          <span class="live-timer" data-live-elapsed="${escAttr(current.start)}">
+            ${formatDuration(now - new Date(current.start).getTime())}
+          </span>
+        </div>`;
+    } else {
+      detail = `<div class="live-muted">${STR.liveNotTracking}</div>`;
+    }
+  } else {
+    if (lastSeen) {
+      detail = `<div class="live-muted">${STR.liveLastSeen(formatRelativeTime(lastSeen))}</div>`;
+    } else {
+      detail = `<div class="live-muted">${STR.liveNeverSeen}</div>`;
+    }
+
+    if (isMe) {
+      detail += `<div class="live-hint">${STR.liveRefreshHint}</div>`;
+    }
+  }
+
+  return `
+    <section class="card live-user-card">
+      <div class="live-user-head">
+        <h2>${title}</h2>
+        <span class="live-status">
+          <span class="online-dot ${dotClass}"></span>
+          ${status}
+        </span>
+      </div>
+      ${detail}
+    </section>
+  `;
 }
 
 // ============================================================
@@ -1368,6 +1697,20 @@ function renderScoreboard() {
     </section>
   `;
 }
+
+document.addEventListener('visibilitychange', async () => {
+  if (!state.me) return;
+
+  if (document.hidden) {
+    if (state.view === 'live') {
+      await stopLivePresence({ writeOffline: true });
+    }
+  } else if (state.view === 'live') {
+    await refreshPartnerPresence();
+    await startLivePresence();
+    render();
+  }
+});
 
 init();
 setupInstallButton();
