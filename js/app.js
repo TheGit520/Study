@@ -12,6 +12,10 @@ const PRESENCE_FRESH_MS = 75 * 1000;      // online if lastSeen within this wind
 const HEARTBEAT_INTERVAL_MS = 25 * 1000;  // heartbeat write throttle
 const LIVE_UI_TICK_MS = 1000;             // update running timers
 
+function isStudyingActivity(activityName) {
+  return STUDYING_KEYS.includes(activityName);
+}
+
 const COLOR_PALETTE = [
   '#6366f1', // indigo
   '#10b981', // emerald
@@ -881,9 +885,12 @@ function renderLive() {
     now
   );
 
-  const bothWorking = myOnline && partnerOnline && !!myCurrent && !!partnerCurrent;
+  const bothOnline = myOnline && partnerOnline;
+  const myStudying = myOnline && !!myCurrent && isStudyingActivity(myCurrent.activity);
+  const partnerStudying = partnerOnline && !!partnerCurrent && isStudyingActivity(partnerCurrent.activity);
+  const bothStudying = bothOnline && myStudying && partnerStudying;
 
-  if (bothWorking) {
+  if (bothStudying) {
     if (!state.live.bothStudyingSince) state.live.bothStudyingSince = now;
   } else {
     state.live.bothStudyingSince = null;
@@ -891,15 +898,15 @@ function renderLive() {
 
   let bannerClass, bannerTitle, bannerDesc;
 
-  if (myOnline && partnerOnline) {
-    if (bothWorking) {
+  if (bothOnline) {
+    if (bothStudying) {
       bannerClass = 'both-working';
       bannerTitle = STR.liveBannerBothWorkingTitle;
       bannerDesc = STR.liveBannerBothWorkingDesc;
     } else {
       bannerClass = 'both-online';
-      bannerTitle = STR.liveBannerBothOnlineTitle;
-      bannerDesc = STR.liveBannerBothOnlineDesc;
+      bannerTitle = STR.liveBannerChooseStudyTitle;
+      bannerDesc = STR.liveBannerChooseStudyDesc;
     }
   } else if (myOnline) {
     bannerClass = 'only-me';
@@ -915,7 +922,7 @@ function renderLive() {
     bannerDesc = STR.liveBannerNobodyDesc;
   }
 
-  const sharedTimer = bothWorking && state.live.bothStudyingSince
+  const sharedTimer = bothStudying && state.live.bothStudyingSince
     ? `<div class="live-shared-timer">
          ${STR.liveSharedTimerLabel}:
          <span data-live-shared-since="${state.live.bothStudyingSince}">
