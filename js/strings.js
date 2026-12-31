@@ -137,6 +137,33 @@ export const STR = {
   alertSaveFailed: (msg) => `ذخیره ناموفق بود: ${msg}`,
   alertOverlap: (msg) => `تداخل: ${msg}`,
   alertEntryNotFound: 'بازه پیدا نشد'
+
+    // ---------- live ----------
+    liveBannerBothWorkingTitle: 'هر دو در حال کاریم!',
+    liveBannerBothWorkingDesc: 'عالی! هر دو آنلاین و در حال کار/مطالعه هستید.',
+    liveBannerBothOnlineTitle: 'هر دو اینجاییم',
+    liveBannerBothOnlineDesc: 'یکی از شما هنوز فعالیتی شروع نکرده. یک فعالیت انتخاب کنید تا شروع کنیم.',
+    liveBannerOnlyMeTitle: 'پارتنر آفلاین است',
+    liveBannerOnlyMeDesc: 'تنها نیستی؛ وقتی برگرده می‌بینه در حال کاری.',
+    liveBannerOnlyPartnerTitle: 'پارتنر آنلاین است',
+    liveBannerOnlyPartnerDesc: 'شما الان برای پارتنر آنلاین نیستید. این تب را فعال نگه دارید.',
+    liveBannerNobodyTitle: 'کسی آنلاین نیست',
+    liveBannerNobodyDesc: 'وقتی هر دو در تب لایو باشید، همدیگر را می‌بینید.',
+    liveYouHeading: (name) => `شما (<bdi>${name}</bdi>)`,
+    livePartnerHeading: (name) => `<bdi>${name}</bdi>`,
+    liveStatusOnline: 'آنلاین',
+    liveStatusOffline: 'آفلاین',
+    liveNotTracking: 'در حال ردیابی نیست',
+    liveElapsedLabel: 'زمان',
+    liveLastSeen: (ago) => `آخرین بازدید: ${ago}`,
+    liveNeverSeen: 'هنوز آنلاین نشده',
+    liveRefreshHint: 'برای دیده‌شدن، این تب را باز و مرورگر را فعال نگه دارید.',
+    liveSharedTimerLabel: 'زمان کار مشترک',
+    liveJustNow: 'همین حالا',
+    liveSecondsAgo: (n) => `${n} ثانیه پیش`,
+    liveMinutesAgo: (n) => `${n} دقیقه پیش`,
+    liveHoursAgo: (n) => `${n} ساعت پیش`,
+    liveDaysAgo: (n) => `${n} روز پیش`,
 };
 
 // ---------- number / date formatting helpers ----------
@@ -184,4 +211,25 @@ export function formatDuration(ms) {
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
   return `${toFa(String(h).padStart(2, '0'))}:${toFa(String(m).padStart(2, '0'))}`;
+}
+
+/** Format an ISO timestamp as a Persian relative-time string. */
+export function formatRelativeTime(iso) {
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return STR.liveNeverSeen;
+
+  const ms = Date.now() - t;
+  if (ms < 5000) return STR.liveJustNow;
+
+  const sec = Math.floor(ms / 1000);
+  if (sec < 60) return STR.liveSecondsAgo(toFa(sec));
+
+  const min = Math.floor(sec / 60);
+  if (min < 60) return STR.liveMinutesAgo(toFa(min));
+
+  const h = Math.floor(min / 60);
+  if (h < 24) return STR.liveHoursAgo(toFa(h));
+
+  const d = Math.floor(h / 24);
+  return STR.liveDaysAgo(toFa(d));
 }
